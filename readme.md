@@ -67,7 +67,7 @@ flowchart TD
 ```
 gerador-bncc/
 ├── README.md
-├── requirements.txt
+├── pyproject.tmol
 ├── config.yaml
 ├── specs/
 │   ├── constitution.md
