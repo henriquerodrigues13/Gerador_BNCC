@@ -8,7 +8,7 @@ Gera questões de múltipla escolha para o **2º, 5º e 9º ano**, a partir das 
 |---|---|---|
 | `specs/constitution.md` | Princípios do projeto | Aprovado |
 | `specs/001-gerador-questoes/spec.md` | O que o sistema deve fazer | Aprovado |
-| `specs/001-gerador-questoes/plan.md` | Como será construído | Aprovado |
+| `specs/001-gerador-questoes/plan.md` | Como será construído | Rascunho, aguardando validação |
 | `specs/001-gerador-questoes/tasks.md` | Tarefas em ordem | Pronto para executar |
 
 Mudanças de comportamento são registradas na especificação antes de irem para o código. **Estado atual:** o projeto completo ainda será implementado; existe apenas o protótipo `gerar_amostra.py`, testado com modelo simulado.
@@ -67,7 +67,7 @@ flowchart TD
 ```
 gerador-bncc/
 ├── README.md
-├── pyproject.tmol
+├── pyproject.toml
 ├── config.yaml
 ├── specs/
 │   ├── constitution.md
@@ -399,7 +399,7 @@ Confirma que o fluxo inteiro funciona antes de gerar muitas questões: **3 quest
 No protótipo:
 
 ```powershell
-python gerar_amostra.py --teste-rapido
+python gerar_amostra.py --teste
 ```
 
 Na CLI do projeto, o comando equivalente será `python -m gerador teste-rapido`.

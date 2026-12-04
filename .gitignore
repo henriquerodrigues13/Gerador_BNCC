@@ -242,3 +242,11 @@ comandosEspeciais.txt
 SECURITY_INCIDENT.md
 
 *.pfx
+
+# ============================================
+# Gerador BNCC
+# ============================================
+# Modelo GGUF (grande, baixado separadamente)
+modelos/*.gguf
+# Execuções geradas
+saidas/*/

@@ -3,8 +3,8 @@
 Base: `spec.md` e `plan.md` aprovados. Executar em ordem, uma por vez. Uma tarefa só é marcada quando o critério de conclusão for atendido.
 
 ## Fase A: base
-- [ ] **T01** Criar a estrutura de pastas, o ambiente virtual, `requirements.txt`, `config.yaml` e `.gitignore` (modelos e saídas). *Pronta quando:* as dependências instalam e `pytest` executa.
-- [ ] **T02** Baixar o modelo e rodar `python gerar_amostra.py --teste` com o protótipo (9 questões). *Pronta quando:* tempo e RAM foram medidos e as questões revisadas. Depende de T01.
+- [x] **T01** Criar a estrutura de pastas, o ambiente virtual, `pyproject.tmol`, `config.yaml` e `.gitignore` (modelos e saídas). *Pronta quando:* as dependências instalam e `pytest` executa.
+- [ ] **T02** Baixar o modelo e rodar `python gerar_amostra.py --teste` com o protótipo (3 questões). *Pronta quando:* tempo e RAM foram medidos e as questões revisadas. Depende de T01.
 - [ ] **T03** Implementar `dados.py` com testes (RF01, RF02). *Pronta quando:* carrega 71 habilidades e filtra as `direta`.
 
 ## Fase B: teste rápido (US1)
