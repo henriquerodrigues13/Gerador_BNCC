@@ -9,7 +9,7 @@ Base: `spec.md` e `plan.md` aprovados. Executar em ordem, uma por vez. Uma taref
 
 ## Fase B: teste rápido (US1)
 - [x] **T04** Implementar `schemas.py` e `validacao.py` (RF04). *Pronta quando:* testes cobrem JSON puro, extraído, inválido e fora do schema.
-- [ ] **T05** Implementar `prompt.py` e `prompts/system_v1.txt` (RF03, RNF03). *Pronta quando:* a mensagem segue o formato do dataset.
+- [x] **T05** Implementar `prompt.py` e `prompts/system_v1.txt` (RF03, RNF03). *Pronta quando:* a mensagem segue o formato do dataset.
 - [ ] **T06** Implementar `planejador.py` com o plano do teste rápido (RF16). *Pronta quando:* gera 3 itens do 5º ano, um por dificuldade, em habilidades diferentes.
 - [ ] **T07** Implementar `modelo.py` e o modelo simulado dos testes (RNF02). *Pronta quando:* o modelo é trocado apenas pela configuração.
 - [ ] **T08** Implementar `metricas.py` e `armazenamento.py` (RF07, RF08, RNF04). *Pronta quando:* cada tentativa é gravada em UTF-8 com todas as métricas.
