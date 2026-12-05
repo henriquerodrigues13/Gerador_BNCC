@@ -12,6 +12,7 @@ from gerador.dados import Habilidade
 from gerador.modelo import Modelo
 from gerador.pipeline import executar_item
 from gerador.planejador import plano_teste_rapido
+from gerador.relatorio import gerar_relatorio
 
 
 @dataclass(frozen=True)
@@ -51,4 +52,5 @@ def rodar_teste_rapido(
         progresso(f"[{ordem}/{len(plano)}] {item.item_id}: {situacao} "
                   f"({resultado.tentativas_feitas} tentativa(s))")
 
+    gerar_relatorio(pasta, habilidades)
     return ResultadoTeste(aceitas=aceitas, total=len(plano), pasta=pasta)

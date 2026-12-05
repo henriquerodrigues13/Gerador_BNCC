@@ -14,6 +14,7 @@ from gerador.execucao import carregar_plano, executar_plano, salvar_plano, situa
 from gerador.metricas import medir
 from gerador.modelo import RAIZ, criar_modelo
 from gerador.planejador import DIFICULDADE_POR_SLUG, plano_gerar
+from gerador.relatorio import gerar_relatorio
 from gerador.teste_rapido import rodar_teste_rapido
 
 
@@ -38,7 +39,17 @@ def montar_parser() -> argparse.ArgumentParser:
     r = sub.add_parser("retomar", help="continua uma execução interrompida")
     r.add_argument("--execucao", required=True,
                    help="nome da pasta em saidas/ (ex.: gerar-20261205-101500)")
+
+    rel = sub.add_parser("relatorio", help="gera resumo.json e relatorio.md de uma execução")
+    rel.add_argument("--execucao", required=True, help="nome da pasta em saidas/")
     return p
+
+
+def _pasta_execucao(nome: str) -> Path:
+    caminho = Path(nome)
+    if caminho.is_absolute():
+        return caminho
+    return RAIZ / configuracao.carregar()["saida"]["pasta"] / caminho
 
 
 def _carregar_modelo(cfg: dict):
@@ -52,6 +63,12 @@ def _imprimir_situacao(pasta: Path, sit) -> None:
           f"{sit.pendentes} pendentes. Pasta: {pasta}")
     if not sit.concluida:
         print(f"Para continuar: python -m gerador retomar --execucao {pasta.name}")
+
+
+def _finalizar(pasta: Path, habilidades, sit) -> None:
+    gerar_relatorio(pasta, habilidades)
+    _imprimir_situacao(pasta, sit)
+    print(f"Relatório: {pasta / 'relatorio.md'}")
 
 
 def teste_rapido(caminho_config: Path) -> int:
@@ -111,24 +128,22 @@ def gerar(a: argparse.Namespace) -> int:
     try:
         sit = executar_plano(pasta, itens, carga.valor, config)
     except KeyboardInterrupt:
-        sit = situacao(pasta, itens, config.max_tentativas)
         print("\nInterrompido.")
-        _imprimir_situacao(pasta, sit)
+        _finalizar(pasta, habilidades, situacao(pasta, itens, config.max_tentativas))
         return 130
-    _imprimir_situacao(pasta, sit)
+    _finalizar(pasta, habilidades, sit)
     return 0
 
 
 def retomar(a: argparse.Namespace) -> int:
-    pasta = Path(a.execucao)
-    if not pasta.is_absolute():
-        pasta = RAIZ / configuracao.carregar()["saida"]["pasta"] / pasta
+    pasta = _pasta_execucao(a.execucao)
     if not (pasta / "plano.json").is_file():
         print(f"Erro: execução não encontrada: {pasta}")
         return 2
 
+    habilidades = carregar_habilidades()
     cfg = configuracao.carregar(pasta / "config_usada.yaml")
-    meta, itens = carregar_plano(pasta, carregar_habilidades())
+    meta, itens = carregar_plano(pasta, habilidades)
     try:
         carga = _carregar_modelo(cfg)
     except FileNotFoundError as e:
@@ -141,11 +156,23 @@ def retomar(a: argparse.Namespace) -> int:
     try:
         sit = executar_plano(pasta, itens, carga.valor, config)
     except KeyboardInterrupt:
-        sit = situacao(pasta, itens, config.max_tentativas)
         print("\nInterrompido.")
-        _imprimir_situacao(pasta, sit)
+        _finalizar(pasta, habilidades, situacao(pasta, itens, config.max_tentativas))
         return 130
-    _imprimir_situacao(pasta, sit)
+    _finalizar(pasta, habilidades, sit)
+    return 0
+
+
+def relatorio(a: argparse.Namespace) -> int:
+    pasta = _pasta_execucao(a.execucao)
+    if not pasta.is_dir():
+        print(f"Erro: execução não encontrada: {pasta}")
+        return 2
+    r = gerar_relatorio(pasta, carregar_habilidades())
+    t = r["totais"]
+    print(f"{t['aceitas']}/{t['pedidos']} questões aceitas, {t['esgotadas']} esgotadas, "
+          f"{t['pendentes']} pendentes.")
+    print(f"Gravados: {pasta / 'resumo.json'} e {pasta / 'relatorio.md'}")
     return 0
 
 
@@ -157,6 +184,8 @@ def main(argv: list[str] | None = None) -> int:
         return gerar(args)
     if args.comando == "retomar":
         return retomar(args)
+    if args.comando == "relatorio":
+        return relatorio(args)
     return 2
 
 
