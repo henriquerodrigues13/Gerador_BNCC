@@ -350,7 +350,7 @@ A revisão é feita **fora do projeto**, via chat: o código apenas gera os bloc
 
 Regras de sorteio:
 
-- Dentro de cada ano e unidade, sortear as habilidades `direta`, usando todas antes de repetir.
+- Dentro de cada ano e unidade, sortear as habilidades `direta`, usando todas antes de repetir. Como todas as unidades têm menos de 10 habilidades `direta` (C7), cada grupo repete habilidades; isso é esperado e fica registrado no relatório.
 - Distribuir as dificuldades em 50 Fáceis, 50 Moderadas e 50 Difíceis, alternando qual nível recebe 4 questões em cada grupo de 10.
 - Embaralhar a ordem dos itens.
 - Registrar a semente do sorteio, para repetir a mesma amostra.

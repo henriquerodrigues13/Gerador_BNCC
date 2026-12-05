@@ -76,3 +76,34 @@ def plano_gerar(
                     dificuldade=dif,
                 ))
     return itens
+
+
+def plano_amostra(habilidades: list[Habilidade], semente: int, por_grupo: int = 10) -> list[Item]:
+    """Itens da amostra (RF17): `por_grupo` por ano e unidade temática, com habilidades `direta`.
+
+    Dentro de cada grupo, as habilidades são sorteadas usando todas antes de repetir.
+    As dificuldades alternam por grupo, então cada nível recebe 4 itens num grupo de 10.
+    A ordem final é embaralhada. A mesma semente dá o mesmo plano.
+    """
+    rng = random.Random(semente)
+    grupos: dict[tuple[int, str], list[Habilidade]] = {}
+    for h in filtrar(habilidades):
+        grupos.setdefault((h.ano, h.unidade_tematica), []).append(h)
+
+    sorteados: list[tuple[Habilidade, str]] = []
+    for g, chave in enumerate(sorted(grupos)):
+        fila: list[Habilidade] = []
+        for i in range(por_grupo):
+            if not fila:  # usa todas as habilidades do grupo antes de repetir
+                fila = rng.sample(grupos[chave], len(grupos[chave]))
+            sorteados.append((fila.pop(), DIFICULDADES[(i + g) % len(DIFICULDADES)]))
+    rng.shuffle(sorteados)
+
+    return [
+        Item(
+            item_id=f"{h.codigo}-{SLUG_DIFICULDADE[dif]}-{n:04d}",
+            habilidade=h,
+            dificuldade=dif,
+        )
+        for n, (h, dif) in enumerate(sorteados, 1)
+    ]

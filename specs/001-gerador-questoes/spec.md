@@ -78,3 +78,4 @@ Gerar, com um modelo pequeno executado localmente, questões de múltipla escolh
 | C4 | `gerar_amostra.py` | Protótipo; o projeto é implementado a partir das tarefas |
 | C5 | Limite de tokens por geração | 2048 (antes 1024). Com 1024, o modelo estourava o limite em respostas longas e sem fechar o JSON. Registrado em cada tentativa |
 | C6 | Revisão das questões | Feita fora do projeto, via chat. O código só exporta os blocos de 25 em texto. Não há registro de pareceres no código. O que o projeto mede é o formato do JSON, o tempo e a RAM; a qualidade das questões é avaliada na revisão externa |
+| C7 | Repetição de habilidades na amostra | Mantida. Todas as 15 unidades (ano × unidade temática) têm menos de 10 habilidades `direta`, então cada grupo de 10 questões repete habilidades. A regra "usar todas antes de repetir" é cumprida. A avaliação da variedade fica para a revisão e a T17 |

@@ -9,11 +9,12 @@ from pathlib import Path
 from gerador import configuracao
 from gerador.armazenamento import criar_execucao
 from gerador.configuracao import config_pipeline
+from gerador.dados import Habilidade
 from gerador.dados import carregar as carregar_habilidades
 from gerador.execucao import carregar_plano, executar_plano, salvar_plano, situacao
 from gerador.metricas import medir
 from gerador.modelo import RAIZ, criar_modelo
-from gerador.planejador import DIFICULDADE_POR_SLUG, plano_gerar
+from gerador.planejador import DIFICULDADE_POR_SLUG, Item, plano_amostra, plano_gerar
 from gerador.relatorio import gerar_relatorio
 from gerador.revisao import exportar_revisao
 from gerador.teste_rapido import rodar_teste_rapido
@@ -36,6 +37,9 @@ def montar_parser() -> argparse.ArgumentParser:
     g.add_argument("--incluir-revisar", action="store_true",
                    help="inclui as habilidades marcadas como 'revisar'")
     g.add_argument("--config", type=Path, default=configuracao.CONFIG_PADRAO)
+
+    a = sub.add_parser("amostra", help="amostra de 150 questões: 10 por ano e unidade, 50 por dificuldade")
+    a.add_argument("--config", type=Path, default=configuracao.CONFIG_PADRAO)
 
     r = sub.add_parser("retomar", help="continua uma execução interrompida")
     r.add_argument("--execucao", required=True,
@@ -69,10 +73,32 @@ def _imprimir_situacao(pasta: Path, sit) -> None:
         print(f"Para continuar: python -m gerador retomar --execucao {pasta.name}")
 
 
-def _finalizar(pasta: Path, habilidades, sit) -> None:
+def _finalizar(pasta: Path, habilidades: list[Habilidade], sit) -> None:
     gerar_relatorio(pasta, habilidades)
     _imprimir_situacao(pasta, sit)
     print(f"Relatório: {pasta / 'relatorio.md'}")
+
+
+def _executar_nova(cfg: dict, itens: list[Item], meta: dict, prefixo: str,
+                   habilidades: list[Habilidade], carga) -> int:
+    """Cria a pasta, grava o plano e executa. Interrupção grava o relatório parcial e sai com 130."""
+    pasta = criar_execucao(RAIZ / cfg["saida"]["pasta"], prefixo)
+    salvar_plano(pasta, itens, {
+        "comando": prefixo,
+        "criado_em": datetime.now().isoformat(timespec="seconds"),
+        **meta,
+    }, cfg)
+    print(f"{len(itens)} itens planejados.")
+
+    config = config_pipeline(cfg, tempo_carga_s=carga.tempo_s)
+    try:
+        sit = executar_plano(pasta, itens, carga.valor, config)
+    except KeyboardInterrupt:
+        print("\nInterrompido.")
+        _finalizar(pasta, habilidades, situacao(pasta, itens, config.max_tentativas))
+        return 130
+    _finalizar(pasta, habilidades, sit)
+    return 0
 
 
 def teste_rapido(caminho_config: Path) -> int:
@@ -113,11 +139,7 @@ def gerar(a: argparse.Namespace) -> int:
     except FileNotFoundError as e:
         print(f"Erro: {e}")
         return 2
-
-    pasta = criar_execucao(RAIZ / cfg["saida"]["pasta"], "gerar")
     meta = {
-        "comando": "gerar",
-        "criado_em": datetime.now().isoformat(timespec="seconds"),
         "semente": cfg["geracao"]["semente"],
         "ano": a.ano,
         "habilidade": a.habilidade,
@@ -125,18 +147,21 @@ def gerar(a: argparse.Namespace) -> int:
         "quantidade": a.quantidade,
         "incluir_revisar": a.incluir_revisar,
     }
-    salvar_plano(pasta, itens, meta, cfg)
-    print(f"{len(itens)} itens planejados.")
+    return _executar_nova(cfg, itens, meta, "gerar", habilidades, carga)
 
-    config = config_pipeline(cfg, tempo_carga_s=carga.tempo_s)
+
+def amostra(a: argparse.Namespace) -> int:
+    cfg = configuracao.carregar(a.config)
+    habilidades = carregar_habilidades()
+    semente = cfg["geracao"]["semente"]
+    itens = plano_amostra(habilidades, semente)
     try:
-        sit = executar_plano(pasta, itens, carga.valor, config)
-    except KeyboardInterrupt:
-        print("\nInterrompido.")
-        _finalizar(pasta, habilidades, situacao(pasta, itens, config.max_tentativas))
-        return 130
-    _finalizar(pasta, habilidades, sit)
-    return 0
+        carga = _carregar_modelo(cfg)
+    except FileNotFoundError as e:
+        print(f"Erro: {e}")
+        return 2
+    meta = {"semente": semente, "por_grupo": 10, "dificuldades_por_nivel": 50}
+    return _executar_nova(cfg, itens, meta, "amostra", habilidades, carga)
 
 
 def retomar(a: argparse.Namespace) -> int:
@@ -201,6 +226,8 @@ def main(argv: list[str] | None = None) -> int:
         return teste_rapido(args.config)
     if args.comando == "gerar":
         return gerar(args)
+    if args.comando == "amostra":
+        return amostra(args)
     if args.comando == "retomar":
         return retomar(args)
     if args.comando == "relatorio":
