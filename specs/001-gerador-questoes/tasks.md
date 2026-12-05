@@ -18,7 +18,7 @@ Base: `spec.md` e `plan.md` aprovados. Executar em ordem, uma por vez. Uma taref
 
 ## Fase C: geração completa (US2 e US3)
 - [x] **T11** Implementar `conferencias.py` (RF10 a RF13). *Pronta quando:* divergências são registradas sem reprovar e o embaralhamento preserva o gabarito.
-- [ ] **T12** Implementar `gerar` e `retomar` (RF03, RF09). *Pronta quando:* uma execução interrompida continua sem repetir itens concluídos.
+- [x] **T12** Implementar `gerar` e `retomar` (RF03, RF09). *Pronta quando:* uma execução interrompida continua sem repetir itens concluídos.
 - [ ] **T13** Implementar `relatorio.py` e o comando `relatorio` (RF14). *Pronta quando:* produz `resumo.json` e `relatorio.md`.
 
 ## Fase D: amostra e revisão (US4 e US5)

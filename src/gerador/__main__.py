@@ -2,32 +2,65 @@
 
 import argparse
 import sys
+from dataclasses import replace
+from datetime import datetime
 from pathlib import Path
 
 from gerador import configuracao
+from gerador.armazenamento import criar_execucao
+from gerador.configuracao import config_pipeline
 from gerador.dados import carregar as carregar_habilidades
+from gerador.execucao import carregar_plano, executar_plano, salvar_plano, situacao
 from gerador.metricas import medir
 from gerador.modelo import RAIZ, criar_modelo
+from gerador.planejador import DIFICULDADE_POR_SLUG, plano_gerar
 from gerador.teste_rapido import rodar_teste_rapido
 
 
 def montar_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="gerador", description="Gerador de questões BNCC")
     sub = p.add_subparsers(dest="comando", required=True)
+
     t = sub.add_parser("teste-rapido", help="3 questões do 5º ano; informa APROVADO ou REPROVADO")
     t.add_argument("--config", type=Path, default=configuracao.CONFIG_PADRAO,
                    help="arquivo de configuração (padrão: config.yaml)")
+
+    g = sub.add_parser("gerar", help="gera questões por ano, habilidade e dificuldade")
+    g.add_argument("--ano", type=int, choices=[2, 5, 9], required=True)
+    g.add_argument("--habilidade", help="código BNCC, ex.: EF05MA08 (padrão: todas do ano)")
+    g.add_argument("--dificuldade", choices=[*DIFICULDADE_POR_SLUG, "todas"], default="todas")
+    g.add_argument("--quantidade", type=int, default=1,
+                   help="por combinação de habilidade e dificuldade")
+    g.add_argument("--incluir-revisar", action="store_true",
+                   help="inclui as habilidades marcadas como 'revisar'")
+    g.add_argument("--config", type=Path, default=configuracao.CONFIG_PADRAO)
+
+    r = sub.add_parser("retomar", help="continua uma execução interrompida")
+    r.add_argument("--execucao", required=True,
+                   help="nome da pasta em saidas/ (ex.: gerar-20261205-101500)")
     return p
+
+
+def _carregar_modelo(cfg: dict):
+    carga = medir(lambda: criar_modelo(cfg["modelo"]))
+    print(f"Modelo carregado em {carga.tempo_s} s (RAM {carga.ram_pico_mb} MB)")
+    return carga
+
+
+def _imprimir_situacao(pasta: Path, sit) -> None:
+    print(f"{sit.aceitas}/{sit.total} questões aceitas, {sit.esgotadas} esgotadas, "
+          f"{sit.pendentes} pendentes. Pasta: {pasta}")
+    if not sit.concluida:
+        print(f"Para continuar: python -m gerador retomar --execucao {pasta.name}")
 
 
 def teste_rapido(caminho_config: Path) -> int:
     cfg = configuracao.carregar(caminho_config)
     try:
-        carga = medir(lambda: criar_modelo(cfg["modelo"]))
+        carga = _carregar_modelo(cfg)
     except FileNotFoundError as e:
         print(f"Erro: {e}")
         return 2
-    print(f"Modelo carregado em {carga.tempo_s} s (RAM {carga.ram_pico_mb} MB)")
 
     resultado = rodar_teste_rapido(
         cfg,
@@ -41,10 +74,89 @@ def teste_rapido(caminho_config: Path) -> int:
     return 0 if resultado.aprovado else 1
 
 
+def gerar(a: argparse.Namespace) -> int:
+    cfg = configuracao.carregar(a.config)
+    habilidades = carregar_habilidades()
+    if a.dificuldade == "todas":
+        dificuldades = list(DIFICULDADE_POR_SLUG.values())
+    else:
+        dificuldades = [DIFICULDADE_POR_SLUG[a.dificuldade]]
+    try:
+        itens = plano_gerar(habilidades, a.ano, dificuldades, a.quantidade,
+                            a.habilidade, a.incluir_revisar)
+    except ValueError as e:
+        print(f"Erro: {e}")
+        return 2
+    try:
+        carga = _carregar_modelo(cfg)
+    except FileNotFoundError as e:
+        print(f"Erro: {e}")
+        return 2
+
+    pasta = criar_execucao(RAIZ / cfg["saida"]["pasta"], "gerar")
+    meta = {
+        "comando": "gerar",
+        "criado_em": datetime.now().isoformat(timespec="seconds"),
+        "semente": cfg["geracao"]["semente"],
+        "ano": a.ano,
+        "habilidade": a.habilidade,
+        "dificuldades": dificuldades,
+        "quantidade": a.quantidade,
+        "incluir_revisar": a.incluir_revisar,
+    }
+    salvar_plano(pasta, itens, meta, cfg)
+    print(f"{len(itens)} itens planejados.")
+
+    config = config_pipeline(cfg, tempo_carga_s=carga.tempo_s)
+    try:
+        sit = executar_plano(pasta, itens, carga.valor, config)
+    except KeyboardInterrupt:
+        sit = situacao(pasta, itens, config.max_tentativas)
+        print("\nInterrompido.")
+        _imprimir_situacao(pasta, sit)
+        return 130
+    _imprimir_situacao(pasta, sit)
+    return 0
+
+
+def retomar(a: argparse.Namespace) -> int:
+    pasta = Path(a.execucao)
+    if not pasta.is_absolute():
+        pasta = RAIZ / configuracao.carregar()["saida"]["pasta"] / pasta
+    if not (pasta / "plano.json").is_file():
+        print(f"Erro: execução não encontrada: {pasta}")
+        return 2
+
+    cfg = configuracao.carregar(pasta / "config_usada.yaml")
+    meta, itens = carregar_plano(pasta, carregar_habilidades())
+    try:
+        carga = _carregar_modelo(cfg)
+    except FileNotFoundError as e:
+        print(f"Erro: {e}")
+        return 2
+
+    config = config_pipeline(cfg, tempo_carga_s=carga.tempo_s)
+    # a semente da execução original vale para os itens que faltam
+    config = replace(config, params=replace(config.params, semente=meta["semente"]))
+    try:
+        sit = executar_plano(pasta, itens, carga.valor, config)
+    except KeyboardInterrupt:
+        sit = situacao(pasta, itens, config.max_tentativas)
+        print("\nInterrompido.")
+        _imprimir_situacao(pasta, sit)
+        return 130
+    _imprimir_situacao(pasta, sit)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = montar_parser().parse_args(argv)
     if args.comando == "teste-rapido":
         return teste_rapido(args.config)
+    if args.comando == "gerar":
+        return gerar(args)
+    if args.comando == "retomar":
+        return retomar(args)
     return 2
 
 
