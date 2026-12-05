@@ -15,6 +15,7 @@ from gerador.metricas import medir
 from gerador.modelo import RAIZ, criar_modelo
 from gerador.planejador import DIFICULDADE_POR_SLUG, plano_gerar
 from gerador.relatorio import gerar_relatorio
+from gerador.revisao import exportar_revisao
 from gerador.teste_rapido import rodar_teste_rapido
 
 
@@ -42,6 +43,9 @@ def montar_parser() -> argparse.ArgumentParser:
 
     rel = sub.add_parser("relatorio", help="gera resumo.json e relatorio.md de uma execução")
     rel.add_argument("--execucao", required=True, help="nome da pasta em saidas/")
+
+    rev = sub.add_parser("exportar-revisao", help="gera blocos de 25 questões em texto para revisão")
+    rev.add_argument("--execucao", required=True, help="nome da pasta em saidas/")
     return p
 
 
@@ -176,6 +180,21 @@ def relatorio(a: argparse.Namespace) -> int:
     return 0
 
 
+def exportar_revisao_cmd(a: argparse.Namespace) -> int:
+    pasta = _pasta_execucao(a.execucao)
+    if not pasta.is_dir():
+        print(f"Erro: execução não encontrada: {pasta}")
+        return 2
+    arquivos = exportar_revisao(pasta)
+    if not arquivos:
+        print("Nenhuma questão aceita nesta execução; nada foi exportado.")
+        return 0
+    for arquivo in arquivos:
+        print(arquivo)
+    print(f"{len(arquivos)} bloco(s) para colar no chat de revisão.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = montar_parser().parse_args(argv)
     if args.comando == "teste-rapido":
@@ -186,6 +205,8 @@ def main(argv: list[str] | None = None) -> int:
         return retomar(args)
     if args.comando == "relatorio":
         return relatorio(args)
+    if args.comando == "exportar-revisao":
+        return exportar_revisao_cmd(args)
     return 2
 
 

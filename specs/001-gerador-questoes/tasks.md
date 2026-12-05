@@ -22,7 +22,7 @@ Base: `spec.md` e `plan.md` aprovados. Executar em ordem, uma por vez. Uma taref
 - [x] **T13** Implementar `relatorio.py` e o comando `relatorio` (RF14). *Pronta quando:* produz `resumo.json` e `relatorio.md`.
 
 ## Fase D: amostra e revisão (US4 e US5)
-- [ ] **T14** Implementar `revisao.py` e `exportar-revisao` (RF15, C6). *Pronta quando:* exporta blocos de 25 em texto, prontos para colar no chat de revisão.
+- [x] **T14** Implementar `revisao.py` e `exportar-revisao` (RF15, C6). *Pronta quando:* exporta blocos de 25 em texto, prontos para colar no chat de revisão.
 - [ ] **T15** Implementar o plano e o comando `amostra` (RF17). *Pronta quando:* o teste confirma 150 itens, 10 por ano e unidade e 50 por dificuldade.
 - [ ] **T16** Rodar a amostra no notebook e exportar para correção. *Pronta quando:* os blocos e o resumo foram enviados.
 - [ ] **T17** Registrar a correção, calcular a taxa de aprovação e ajustar prompt ou critérios. *Pronta quando:* a taxa foi comparada com a meta (referência inicial de 70%).
