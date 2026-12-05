@@ -14,7 +14,7 @@ Base: `spec.md` e `plan.md` aprovados. Executar em ordem, uma por vez. Uma taref
 - [x] **T07** Implementar `modelo.py` e o modelo simulado dos testes (RNF02). *Pronta quando:* o modelo é trocado apenas pela configuração.
 - [x] **T08** Implementar `metricas.py` e `armazenamento.py` (RF07, RF08, RNF04). *Pronta quando:* cada tentativa é gravada em UTF-8 com todas as métricas.
 - [x] **T09** Implementar `pipeline.py` com duas tentativas (RF05, RF06). *Pronta quando:* passam os testes de segunda tentativa e falha dupla.
-- [ ] **T10** Implementar o comando `teste-rapido` (RF16, RNF01). *Pronta quando:* informa `APROVADO` ou `REPROVADO` no notebook.
+- [x] **T10** Implementar o comando `teste-rapido` (RF16, RNF01). *Pronta quando:* informa `APROVADO` ou `REPROVADO` no notebook.
 
 ## Fase C: geração completa (US2 e US3)
 - [ ] **T11** Implementar `conferencias.py` (RF10 a RF13). *Pronta quando:* divergências são registradas sem reprovar e o embaralhamento preserva o gabarito.

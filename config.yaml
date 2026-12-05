@@ -6,6 +6,7 @@ modelo:
 geracao:
   temperatura: 0.7
   top_p: 0.9
+  repeat_penalty: 1.1
   max_tokens: 2048
   semente: 42
   tempo_limite_s: 600
