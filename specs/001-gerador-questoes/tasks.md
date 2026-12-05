@@ -17,7 +17,7 @@ Base: `spec.md` e `plan.md` aprovados. Executar em ordem, uma por vez. Uma taref
 - [x] **T10** Implementar o comando `teste-rapido` (RF16, RNF01). *Pronta quando:* informa `APROVADO` ou `REPROVADO` no notebook.
 
 ## Fase C: geração completa (US2 e US3)
-- [ ] **T11** Implementar `conferencias.py` (RF10 a RF13). *Pronta quando:* divergências são registradas sem reprovar e o embaralhamento preserva o gabarito.
+- [x] **T11** Implementar `conferencias.py` (RF10 a RF13). *Pronta quando:* divergências são registradas sem reprovar e o embaralhamento preserva o gabarito.
 - [ ] **T12** Implementar `gerar` e `retomar` (RF03, RF09). *Pronta quando:* uma execução interrompida continua sem repetir itens concluídos.
 - [ ] **T13** Implementar `relatorio.py` e o comando `relatorio` (RF14). *Pronta quando:* produz `resumo.json` e `relatorio.md`.
 

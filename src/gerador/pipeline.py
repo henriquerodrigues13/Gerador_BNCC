@@ -4,6 +4,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from gerador.armazenamento import Tentativa, gravar_aceita, gravar_tentativa
+from gerador.conferencias import Repeticoes, conferir_questao, embaralhar
 from gerador.metricas import medir, tokens_por_segundo
 from gerador.modelo import Geracao, Modelo, ParamsGeracao
 from gerador.planejador import Item
@@ -48,12 +49,16 @@ def executar_item(
     config: ConfigPipeline,
     ordem: int,
     ja_feitas: int = 0,
+    repeticoes: Repeticoes | None = None,
 ) -> ResultadoItem:
     """Roda as tentativas que faltam para o item.
 
     `ja_feitas` permite continuar um item interrompido (RF09): as tentativas
     anteriores não são refeitas. Para na primeira tentativa aceita.
+    `repeticoes` deve ser o mesmo objeto em todos os itens de uma execução (RF12).
     """
+    if repeticoes is None:
+        repeticoes = Repeticoes()
     h = item.habilidade
     semente_base = config.params.semente
     feitas = ja_feitas
@@ -98,6 +103,8 @@ def executar_item(
         feitas = numero
 
         if questao is not None:
+            conf = conferir_questao(questao, item.dificuldade, repeticoes)
+            emb = embaralhar(questao, semente)
             gravar_aceita(pasta, {
                 "item_id": item.item_id,
                 "ano": h.ano,
@@ -105,7 +112,11 @@ def executar_item(
                 "habilidade": h.codigo,
                 "habilidade_texto": h.texto,
                 "dificuldade": item.dificuldade,
-                "questao": questao.model_dump(),
+                "questao": emb.questao.model_dump(),
+                "letra_original": emb.letra_original,
+                "dificuldade_conferida": conf.dificuldade_conferida,
+                "gabarito_conferido": conf.gabarito_conferido,
+                "repetida": conf.repetida,
                 "tentativas": numero,
             })
             return ResultadoItem(aceita=True, tentativas_feitas=feitas)

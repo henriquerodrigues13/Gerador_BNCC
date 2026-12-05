@@ -63,8 +63,24 @@ def test_aceita_na_primeira_tentativa(item, tmp_path):
     assert len(tentativas) == 1 and tentativas[0]["aceita"] is True
     aceitas = ler_aceitas(tmp_path)
     assert len(aceitas) == 1
-    assert aceitas[0]["questao"] == QUESTAO["questoes"][0]
-    assert aceitas[0]["tentativas"] == 1
+    a = aceitas[0]
+    assert a["letra_original"] == "B"
+    assert a["questao"]["alternativas"][a["questao"]["resposta_correta"]] == "6"
+    assert a["tentativas"] == 1
+    assert a["dificuldade_conferida"] is True
+    assert a["gabarito_conferido"] is True
+    assert a["repetida"] is False
+
+
+def test_divergencia_de_dificuldade_nao_reprova(item, tmp_path):
+    # 3 operações, mas o item pede Fácil: vira registro, não rejeição
+    resolucao = "Primeiro 2 + 3 = 5, depois 5 x 2 = 10 e 10 - 4 = 6."
+    questao = json.loads(VALIDA)
+    questao["questoes"][0]["resolucao_passo_a_passo"] = resolucao
+    sim = ModeloSimulado([json.dumps(questao, ensure_ascii=False)])
+    r = executar_item(item, sim, tmp_path, config(), ordem=1)
+    assert r.aceita is True
+    assert ler_aceitas(tmp_path)[0]["dificuldade_conferida"] is False
 
 
 def test_segunda_tentativa_com_outra_semente(item, tmp_path):
