@@ -45,7 +45,7 @@ Gerar, com um modelo pequeno executado localmente, questões de múltipla escolh
 
 ### Saídas
 - **RF14** O sistema deve gerar um relatório com aceitação, tempos, RAM, conferências e distribuição das letras.
-- **RF15** O sistema deve exportar as questões aceitas em blocos de 25 para revisão e permitir registrar `aprovada`, `ajustar` ou `reprovada`, com observação.
+- **RF15** O sistema deve exportar as questões aceitas em blocos de 25, em texto, para revisão feita fora do projeto (ver C6).
 
 ### Testes de uso
 - **RF16** O teste rápido deve gerar 3 questões do 5º ano (Fácil, Moderado e Difícil), em habilidades diferentes, sempre em uma execução nova, e informar `APROVADO` ou `REPROVADO`.
@@ -53,7 +53,7 @@ Gerar, com um modelo pequeno executado localmente, questões de múltipla escolh
 
 ## 5. Requisitos não funcionais
 - **RNF01** Rodar localmente no Windows, com 8 GB de RAM e sem GPU.
-- **RNF02** Usar o OpenMath-Nemotron-1.5B em GGUF Q4_K_M, com troca de modelo por configuração.
+- **RNF02** Usar o Qwen3.5-4B em GGUF Q4_K_M (`unsloth/Qwen3.5-4B-GGUF`), com troca de modelo por configuração.
 - **RNF03** Gerar enunciados, alternativas e resoluções em português do Brasil.
 - **RNF04** Gravar os arquivos em UTF-8.
 
@@ -74,5 +74,7 @@ Gerar, com um modelo pequeno executado localmente, questões de múltipla escolh
 |---|---|---|
 | C1 | 15 habilidades `revisar` | Ficam fora da geração padrão na primeira versão |
 | C2 | Taxa mínima de aprovação na revisão | Definir depois do teste rápido, com 70% como referência inicial |
-| C3 | Modelo da primeira versão | Modelo base |
+| C3 | Modelo da primeira versão | Qwen3.5-4B (`unsloth/Qwen3.5-4B-GGUF`), Q4_K_M. Substitui o OpenMath-Nemotron-1.5B, que no teste rápido entrou em loop e não gerou JSON válido |
 | C4 | `gerar_amostra.py` | Protótipo; o projeto é implementado a partir das tarefas |
+| C5 | Limite de tokens por geração | 2048 (antes 1024). Com 1024, o modelo estourava o limite em respostas longas e sem fechar o JSON. Registrado em cada tentativa |
+| C6 | Revisão das questões | Feita fora do projeto, via chat. O código só exporta os blocos de 25 em texto. Não há registro de pareceres no código. O que o projeto mede é o formato do JSON, o tempo e a RAM; a qualidade das questões é avaliada na revisão externa |

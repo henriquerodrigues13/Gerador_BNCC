@@ -1,12 +1,12 @@
 modelo:
-  caminho: modelos/nvidia_OpenMath-Nemotron-1.5B-Q4_K_M.gguf
+  caminho: modelos/Qwen3.5-4B-Q4_K_M.gguf
   n_ctx: 4096
   n_threads: 6          # comparar 4, 6 e 8 no teste do modelo (T02)
   n_gpu_layers: 0
 geracao:
   temperatura: 0.7
   top_p: 0.9
-  max_tokens: 1024
+  max_tokens: 2048
   semente: 42
   tempo_limite_s: 600
   max_tentativas: 2

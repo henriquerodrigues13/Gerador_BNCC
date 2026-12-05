@@ -14,7 +14,7 @@ import psutil
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 BASE = Path(__file__).resolve().parent
-MODELO = BASE / "modelos" / "nvidia_OpenMath-Nemotron-1.5B-Q4_K_M.gguf"
+MODELO = BASE / "modelos" / "Qwen3.5-4B-Q4_K_M.gguf"
 LETRAS = "ABCDE"
 DIFICULDADES = ["Fácil", "Moderado", "Difícil"]
 CODIGO_DIF = {"Fácil": "EASY", "Moderado": "MEDIUM", "Difícil": "HARD"}
@@ -176,6 +176,7 @@ class PicoRAM:
 def gerar(llm, mensagens, semente, a):
     partes, tokens, inicio = [], 0, time.perf_counter()
     for bloco in llm.create_chat_completion(messages=mensagens, temperature=0.7, top_p=0.9,
+                                            repeat_penalty=a.repeat_penalty,
                                             max_tokens=a.max_tokens, seed=semente, stream=True):
         trecho = bloco["choices"][0]["delta"].get("content")
         if trecho:
@@ -250,8 +251,9 @@ def main():
     p.add_argument("--por-grupo", type=int, default=10)
     p.add_argument("--semente", type=int, default=42)
     p.add_argument("--threads", type=int, default=6)
-    p.add_argument("--max-tokens", type=int, default=1024)
+    p.add_argument("--max-tokens", type=int, default=2048)
     p.add_argument("--tempo-limite", type=int, default=600)
+    p.add_argument("--repeat-penalty", type=float, default=1.1)
     a = p.parse_args()
 
     habilidades = json.loads(a.habilidades.read_text(encoding="utf-8"))
@@ -311,7 +313,7 @@ def main():
                         erro = f"schema: {e.errors()[0]['loc']} {e.errors()[0]['msg']}"
             anexar(pasta / "tentativas.jsonl", {
                 "item_id": iid, "tentativa": tentativa, "semente": semente,
-                "versao_prompt": VERSAO_PROMPT, "modelo": a.modelo.name, "threads": a.threads,
+                "versao_prompt": VERSAO_PROMPT, "modelo": a.modelo.name, "threads": a.threads, "repeat_penalty": a.repeat_penalty, "max_tokens": a.max_tokens,
                 "tempo_carga_s": carga, "ram_base_mb": ram_base, "tempo_resposta_s": tempo,
                 "ram_pico_mb": ram.mb, "tokens_saida": tokens,
                 "tokens_por_s": round(tokens / tempo, 2) if tempo else None,

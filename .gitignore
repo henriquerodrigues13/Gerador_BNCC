@@ -248,5 +248,6 @@ SECURITY_INCIDENT.md
 # ============================================
 # Modelo GGUF (grande, baixado separadamente)
 modelos/*.gguf
+modelos/.cache/
 # Execuções geradas
 saidas/*/

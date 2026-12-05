@@ -7,7 +7,7 @@
 | Necessidade | Escolha | Motivo |
 |---|---|---|
 | Linguagem | Python 3.11 ou 3.12 | Há pacotes prontos para Windows |
-| Modelo | OpenMath-Nemotron-1.5B GGUF Q4_K_M | Definido na especificação |
+| Modelo | Qwen3.5-4B GGUF Q4_K_M | Definido na especificação (C3) |
 | Inferência | `llama-cpp-python` (CPU) | Roda no próprio processo, o que facilita medir a RAM |
 | Validação | Pydantic | Schema estrito |
 | Métricas | `psutil` e `time.perf_counter` | RAM e tempo |
@@ -30,7 +30,7 @@
 | `conferencias` | Questão aceita | Dificuldade, gabarito, repetição e embaralhamento | RF10 a RF13 |
 | `armazenamento` | Registros | Arquivos JSONL em UTF-8 | RF07, RNF04 |
 | `relatorio` | JSONL | `relatorio.md` e `resumo.json` | RF14 |
-| `revisao` | Questões aceitas e pareceres | Blocos de 25 e `revisoes.jsonl` | RF15 |
+| `revisao` | Questões aceitas | Blocos de 25 em texto, para revisão fora do projeto (C6) | RF15 |
 | `__main__` | Comandos | Execução dos fluxos | RNF01 |
 
 A estrutura de pastas é a do README (seção 3), com o acréscimo de `planejador.py` e `revisao.py` em `src/gerador/`.
@@ -53,11 +53,10 @@ Cada execução tem sua pasta em `saidas/<execucao_id>/`:
 | `config_usada.yaml` | Configuração aplicada |
 | `tentativas.jsonl` | Uma linha por tentativa |
 | `aceitas.jsonl` | Uma linha por questão aceita |
-| `revisoes.jsonl` | Uma linha por parecer; vale o mais recente de cada item |
 | `revisao_NN.txt` | Blocos de 25 questões |
 | `resumo.json`, `relatorio.md` | Consolidação |
 
-Os campos de tentativas e questões são os do README (seção 10). Os pareceres ficam em arquivo próprio, para `aceitas.jsonl` não precisar ser reescrito.
+Os campos de tentativas e questões são os do README (seção 10). Os pareceres não são registrados no código (C6).
 
 ## 5. Comandos
 
@@ -69,7 +68,6 @@ Os campos de tentativas e questões são os do README (seção 10). Os pareceres
 | `retomar` | Continua uma execução |
 | `relatorio` | Consolida uma execução |
 | `exportar-revisao` | Gera os blocos para correção |
-| `registrar-revisao` | Grava parecer e observação |
 
 ## 6. Estratégia de testes
 
