@@ -4,8 +4,8 @@ Base: `spec.md` e `plan.md` aprovados. Executar em ordem, uma por vez. Uma taref
 
 ## Fase A: base
 - [x] **T01** Criar a estrutura de pastas, o ambiente virtual, `pyproject.tmol`, `config.yaml` e `.gitignore` (modelos e saídas). *Pronta quando:* as dependências instalam e `pytest` executa.
-- [ ] **T02** Baixar o modelo e rodar `python gerar_amostra.py --teste` com o protótipo (3 questões). *Pronta quando:* tempo e RAM foram medidos e as questões revisadas. Depende de T01.
-- [ ] **T03** Implementar `dados.py` com testes (RF01, RF02). *Pronta quando:* carrega 71 habilidades e filtra as `direta`.
+- [x] **T02** Baixar o modelo e rodar `python gerar_amostra.py --teste` com o protótipo (3 questões). *Pronta quando:* tempo e RAM foram medidos e as questões revisadas. Depende de T01.
+- [x] **T03** Implementar `dados.py` com testes (RF01, RF02). *Pronta quando:* carrega 71 habilidades e filtra as `direta`.
 
 ## Fase B: teste rápido (US1)
 - [ ] **T04** Implementar `schemas.py` e `validacao.py` (RF04). *Pronta quando:* testes cobrem JSON puro, extraído, inválido e fora do schema.
