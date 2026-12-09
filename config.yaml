@@ -1,11 +1,11 @@
 modelo:
   caminho: modelos/Qwen3.5-4B-Q4_K_M.gguf
-  n_ctx: 4096
+  n_ctx: 3072           # prompt (~400 tokens) + max_tokens (2048) + folga; o projeto de treino usa o mesmo princípio (-c ajustado ao uso)
   n_threads: 6          # comparar 4, 6 e 8 no teste do modelo (T02)
   n_gpu_layers: 0
 geracao:
   temperatura: 0.7
-  top_p: 0.9
+  top_p: 0.8            # valor do projeto de treino (PADROES_PROMPT_E_CONFIG_para_BNCC, seção 7.3)
   repeat_penalty: 1.1
   max_tokens: 2048
   semente: 42

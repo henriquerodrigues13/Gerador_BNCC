@@ -1,5 +1,6 @@
 """Monta as mensagens enviadas ao modelo, no formato do dataset (RF03, RNF03)."""
 
+import hashlib
 from pathlib import Path
 
 VERSAO_PROMPT = "system_v1"
@@ -32,3 +33,9 @@ def montar_mensagens(
         {"role": "system", "content": system},
         {"role": "user", "content": usuario},
     ]
+
+
+def hash_prompt(system: str) -> str:
+    """SHA-256 do texto de sistema. Gravado em cada tentativa, para provar qual prompt gerou a saída
+    (recomendação do projeto de treino, PADROES_PROMPT_E_CONFIG_para_BNCC, seção 9.5)."""
+    return hashlib.sha256(system.encode("utf-8")).hexdigest()

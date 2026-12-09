@@ -1,3 +1,4 @@
+import hashlib
 import json
 import time
 
@@ -167,6 +168,7 @@ def test_metricas_e_configuracao_vao_para_a_tentativa(item, tmp_path):
     assert t["modelo"] == "Qwen3.5-4B-Q4_K_M.gguf"
     assert t["threads"] == 6
     assert t["versao_prompt"] == "system_v1"
+    assert t["prompt_sha256"] == hashlib.sha256(config().system.encode("utf-8")).hexdigest()
     assert t["max_tokens"] == 2048
     assert t["repeat_penalty"] == 1.1
     assert t["tempo_carga_s"] == 3.5

@@ -8,7 +8,7 @@ from gerador.conferencias import Repeticoes, conferir_questao, embaralhar
 from gerador.metricas import medir, tokens_por_segundo
 from gerador.modelo import Geracao, Modelo, ParamsGeracao
 from gerador.planejador import Item
-from gerador.prompt import montar_mensagens
+from gerador.prompt import hash_prompt, montar_mensagens
 from gerador.validacao import validar_resposta
 
 
@@ -84,6 +84,7 @@ def executar_item(
             tentativa=numero,
             semente=semente,
             versao_prompt=config.versao_prompt,
+            prompt_sha256=hash_prompt(config.system),
             modelo=config.nome_modelo,
             threads=config.threads,
             repeat_penalty=params.repeat_penalty,

@@ -72,7 +72,10 @@ def test_configuracao_real_monta_o_pipeline():
     cfg = configuracao.carregar()
     c = configuracao.config_pipeline(cfg, tempo_carga_s=2.5)
     assert c.params.max_tokens == 2048
+    assert c.params.top_p == 0.8  # projeto de treino
     assert c.params.repeat_penalty == 1.1
+    # o contexto tem de caber prompt + saída máxima
+    assert cfg["modelo"]["n_ctx"] >= 2048 + 600
     assert c.max_tentativas == 2
     assert c.versao_prompt == "system_v1"
     assert c.nome_modelo == "Qwen3.5-4B-Q4_K_M.gguf"

@@ -259,7 +259,7 @@ Para comparar execuções: fechar outros programas, manter o notebook na tomada 
 Uma linha de `tentativas.jsonl` (valores ilustrativos):
 
 ```json
-{"execucao_id": "20261204-1600", "item_id": "EF05MA08-facil-0001", "tentativa": 1, "semente": 42, "versao_prompt": "system_v1", "modelo": "Qwen3.5-4B-Q4_K_M.gguf", "tempo_resposta_s": 0.0, "ram_pico_mb": 0.0, "tokens_saida": 0, "json_puro": false, "json_extraido": false, "aceita": false, "erro": "descrição do erro", "resposta_bruta": "..."}
+{"execucao_id": "20261204-1600", "item_id": "EF05MA08-facil-0001", "tentativa": 1, "semente": 42, "versao_prompt": "system_v1", "prompt_sha256": "7d8593f0cdff815a5126f10db09b4037a67f497d3c660488a1236281e18a54aa", "modelo": "Qwen3.5-4B-Q4_K_M.gguf", "tempo_resposta_s": 0.0, "ram_pico_mb": 0.0, "tokens_saida": 0, "json_puro": false, "json_extraido": false, "aceita": false, "erro": "descrição do erro", "resposta_bruta": "..."}
 ```
 
 Uma linha de `aceitas.jsonl`:
@@ -275,12 +275,12 @@ Gravar cada linha assim que ficar pronta (UTF-8, `ensure_ascii=False`), para que
 ```yaml
 modelo:
   caminho: modelos/Qwen3.5-4B-Q4_K_M.gguf
-  n_ctx: 4096
+  n_ctx: 3072           # prompt (~400 tokens) + max_tokens (2048) + folga
   n_threads: 6          # comparar 4, 6 e 8 no teste do modelo (T02)
   n_gpu_layers: 0
 geracao:
   temperatura: 0.7
-  top_p: 0.9
+  top_p: 0.8            # valor do projeto de treino
   max_tokens: 2048
   semente: 42
   tempo_limite_s: 600

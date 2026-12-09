@@ -17,6 +17,7 @@ from gerador.metricas import medir, tokens_por_segundo
 def tentativa(**mudancas) -> Tentativa:
     base = dict(
         item_id="EF05MA08-EASY-teste", tentativa=1, semente=42, versao_prompt="system_v1",
+        prompt_sha256="a" * 64,
         modelo="Qwen3.5-4B-Q4_K_M.gguf", threads=6, repeat_penalty=1.1, max_tokens=2048,
         tempo_carga_s=3.2, ram_base_mb=900.0, tempo_resposta_s=150.5, ram_pico_mb=3400.0,
         tokens_saida=700, tokens_por_s=4.65, json_puro=True, json_extraido=False,

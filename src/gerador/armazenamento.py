@@ -14,6 +14,7 @@ class Tentativa:
     tentativa: int
     semente: int
     versao_prompt: str
+    prompt_sha256: str
     modelo: str
     threads: int
     repeat_penalty: float

@@ -1,11 +1,19 @@
 import pytest
 
-from gerador.prompt import CAMINHO_SYSTEM, VERSAO_PROMPT, carregar_system, montar_mensagens
+from gerador.prompt import CAMINHO_SYSTEM, VERSAO_PROMPT, carregar_system, hash_prompt, montar_mensagens
 
 
 def test_arquivo_de_versao_existe():
     assert CAMINHO_SYSTEM.is_file()
     assert CAMINHO_SYSTEM.name == f"{VERSAO_PROMPT}.txt"
+
+
+SHA256_SYSTEM_TREINO = "7d8593f0cdff815a5126f10db09b4037a67f497d3c660488a1236281e18a54aa"
+
+
+def test_system_e_identico_ao_do_projeto_de_treino():
+    # PADROES_PROMPT_E_CONFIG_para_BNCC, seção 2.1: o prompt não pode mudar por acidente
+    assert hash_prompt(carregar_system()) == SHA256_SYSTEM_TREINO
 
 
 def test_system_vem_do_arquivo_sem_quebra_final():
